@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atomic Structure &amp; Isotopes Simulator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .orbit-ring { animation: spin 25s linear infinite; }
+        .orbit-ring:nth-child(2) { animation-duration: 35s; animation-direction: reverse; }
+        .orbit-ring:nth-child(3) { animation-duration: 45s; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans min-h-screen flex flex-col selection:bg-cyan-200">
+
+    <header class="bg-white border-b-2 border-slate-200 p-5 shadow-sm flex justify-between items-center">
+        <div>
+            <h1 class="text-2xl font-black tracking-tight text-cyan-600 flex items-center gap-2">
+                <span>⚛️</span> Atomic Structure &amp; Isotope Studio
+            </h1>
+            <p class="text-sm text-slate-500 mt-1 font-medium">Microscopic World • Shell Arrangements, Isotopes &amp; Relative Atomic Mass Mastery</p>
+        </div>
+        <div class="bg-cyan-50 border-2 border-cyan-200 text-cyan-700 px-4 py-1.5 text-sm rounded-md font-mono font-bold shadow-sm">
+            Syllabus Core (Z = 1 to 20)
+        </div>
+    </header>
+
+    <div class="bg-white border-b border-slate-200 px-5 flex gap-4 overflow-x-auto whitespace-nowrap">
+        <button onclick="switchTab('sandbox')" id="tab-sandbox" class="px-5 py-3 text-sm font-bold uppercase tracking-wider border-b-4 border-cyan-500 text-cyan-600 transition-all">1. Interactive Bohr Builder</button>
+        <button onclick="switchTab('isotopes')" id="tab-isotopes" class="px-5 py-3 text-sm font-bold uppercase tracking-wider border-b-4 border-transparent text-slate-500 hover:text-slate-800 transition-all">2. Isotope Studio &amp; RAM Sim (4 Examples)</button>
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="px-5 py-3 text-sm font-bold uppercase tracking-wider border-b-4 border-transparent text-slate-500 hover:text-slate-800 transition-all">3. Practice Board (20 Qs)</button>
+    </div>
+
+    <main class="flex-1 p-6 max-w-7xl mx-auto w-full flex flex-col gap-6">
+        
+        <div id="panel-sandbox" class="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full">
+            <div class="lg:col-span-4 bg-white p-6 rounded-xl border-2 border-slate-200 shadow-sm space-y-5 flex flex-col justify-between">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-mono text-cyan-700 uppercase font-bold mb-2 tracking-wide">Select Target Element:</label>
+                        <select id="element-selector" onchange="loadElementSandbox(this.value)" class="w-full bg-slate-50 border-2 border-slate-200 rounded-lg p-3 text-sm font-bold text-slate-800 focus:outline-none focus:border-cyan-500 font-mono shadow-inner">
+                        </select>
+                    </div>
+
+                    <div class="bg-slate-50 border-2 border-slate-200 p-5 rounded-xl flex justify-between items-center relative overflow-hidden shadow-inner">
+                        <div>
+                            <span class="text-xs uppercase font-mono text-slate-500 font-bold block tracking-wider">Atomic Representation</span>
+                            <div class="flex items-center gap-2 mt-2">
+                                <div class="font-mono text-right flex flex-col justify-between text-sm text-cyan-600 h-12 py-1 font-bold">
+                                    <span id="txt-mass-num">4</span>
+                                    <span id="txt-atomic-num">2</span>
+                                </div>
+                                <span id="txt-symbol" class="text-5xl font-black text-slate-900 leading-none tracking-tight">He</span>
+                                <span id="txt-full-name" class="text-sm font-bold text-slate-500 ml-2 self-end pb-1">Helium</span>
+                            </div>
+                        </div>
+                        <div class="text-right font-mono">
+                            <span class="text-xs uppercase text-slate-500 font-bold block tracking-wider">Configuration</span>
+                            <span id="txt-electron-config" class="text-xl font-black text-emerald-600 block mt-1">2</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 text-sm font-mono font-bold">
+                        <div class="bg-slate-50 p-3 border-2 border-slate-200 rounded-xl flex justify-between items-center shadow-sm">
+                            <span class="text-rose-600 flex items-center gap-1.5 text-base">🔴 Protons <span class="text-xs text-slate-500 font-medium">(Atomic Number)</span></span>
+                            <span id="count-p" class="font-black text-lg text-slate-800">2</span>
+                        </div>
+                        <div class="bg-slate-50 p-3 border-2 border-slate-200 rounded-xl flex justify-between items-center shadow-sm">
+                            <span class="text-slate-600 flex items-center gap-1.5 text-base">⚪ Neutrons <span class="text-xs text-slate-500 font-medium">(Mass − Atomic)</span></span>
+                            <span id="count-n" class="font-black text-lg text-slate-800">2</span>
+                        </div>
+                        <div class="bg-slate-50 p-3 border-2 border-slate-200 rounded-xl flex justify-between items-center shadow-sm">
+                            <span class="text-emerald-600 flex items-center gap-1.5 text-base">🟢 Electrons <span class="text-xs text-slate-500 font-medium">(Neutral State)</span></span>
+                            <span id="count-e" class="font-black text-lg text-slate-800">2</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-cyan-50/70 border-2 border-cyan-100 rounded-xl text-sm text-slate-600 space-y-2 mt-2">
+                    <span class="text-xs font-bold text-cyan-700 uppercase tracking-wider block">📋 DSE Structural Guideline:</span>
+                    <p id="txt-dse-note" class="leading-relaxed">Helium is a noble gas with a stable duplet configuration.</p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-8 bg-white p-6 rounded-xl border-2 border-slate-200 shadow-sm flex flex-col items-center justify-center min-h-[460px] relative">
+                <span class="absolute top-4 left-5 text-xs uppercase font-mono text-slate-400 font-bold tracking-wider">Dynamic Electron Shell Model (Cross-and-Dot Layout Standard)</span>
+                <svg id="bohr-svg" viewBox="0 0 400 400" class="w-full max-w-[380px] h-auto mt-4"></svg>
+            </div>
+        </div>
+
+        <div id="panel-isotopes" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 w-full">
+            <div class="lg:col-span-5 space-y-6">
+                <div class="bg-white p-6 rounded-xl border-2 border-slate-200 shadow-sm space-y-4">
+                    <div>
+                        <span class="text-xs font-bold bg-purple-100 text-purple-800 px-3 py-1 rounded border-2 border-purple-200 uppercase tracking-wide">Core Syllabus Glossary</span>
+                        <h3 class="text-lg font-black text-slate-900 mt-3">1. Isotopes</h3>
+                        <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                            Atoms of the <b class="text-slate-900">same element</b> which have the <b class="text-slate-900">same number of protons</b> but <b class="text-slate-900">different numbers of neutrons</b>. They possess the exact same electronic arrangement, hence identical chemical properties, but vary in total physical mass.
+                        </p>
+                    </div>
+                    <div class="border-t-2 border-slate-100 pt-4">
+                        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">2. Relative Isotopic Mass</h3>
+                        <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                            The mass of a particular isolated isotope of an element on a scale where an atom of carbon-12 is assigned exactly 12 units.
+                        </p>
+                    </div>
+                    <div class="border-t-2 border-slate-100 pt-4">
+                        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">3. Relative Atomic Mass (RAM)</h3>
+                        <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                            The <b class="text-slate-900">✦ weighted average</b> of the relative isotopic masses of its naturally occurring isotopes on a scale where an atom of carbon-12 is taken as exactly 12 units.
+                        </p>
+                        <blockquote class="bg-purple-50 p-3.5 border-2 border-purple-200 rounded-xl text-xs md:text-sm font-mono border-l-4 border-l-purple-600 text-purple-900 mt-3 font-bold shadow-inner">
+                            RAM = Σ [Isotopic Mass × Relative Abundance %]
+                        </blockquote>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border-2 border-slate-200 shadow-sm space-y-5">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                        <label class="text-xs font-bold text-purple-700 uppercase font-mono tracking-wider">Select Element Sample Case:</label>
+                        <select id="sim-selector" onchange="toggleSimDeck(this.value)" class="bg-slate-50 border-2 border-slate-200 text-sm font-bold text-slate-800 rounded-md p-2 focus:outline-none focus:border-purple-500 font-mono shadow-sm">
+                            <option value="cl">Chlorine Sample (Mass 35 / 37)</option>
+                            <option value="c">Carbon Sample (Mass 12 / 13 / 14)</option>
+                            <option value="o">Oxygen Sample (Mass 16 / 17 / 18)</option>
+                            <option value="mg">Magnesium Sample (Mass 24 / 25 / 26)</option>
+                        </select>
+                    </div>
+
+                    <div id="control-deck-cl" class="space-y-4">
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm font-mono font-bold">
+                                <span class="text-slate-700">Chlorine-35 Abundance (%):</span>
+                                <span id="lbl-abundance-35" class="text-purple-600 text-base">75.0%</span>
+                            </div>
+                            <input type="range" id="slider-abundance-cl" min="0" max="100" step="0.5" value="75" oninput="runChlorineSim(this.value)" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-purple-600">
+                        </div>
+                        <div class="bg-slate-50 border-2 border-slate-200 p-4 rounded-xl text-sm font-mono space-y-2 text-slate-700 shadow-inner">
+                            <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">DSE Mathematical Pathway:</p>
+                            <p class="text-base font-medium text-slate-800">RAM = <span id="formula-cl">(35 × 75.0/100) + (37 × 25.0/100)</span></p>
+                            <p class="text-base font-black text-purple-700 mt-2 border-t border-slate-200 pt-2">Calculated RAM = <span id="res-cl">35.50</span></p>
+                        </div>
+                    </div>
+
+                    <div id="control-deck-multi" class="hidden space-y-4">
+                        <div class="space-y-3">
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-sm font-mono font-bold">
+                                    <span id="lbl-iso-title-1" class="text-slate-700">Isotope 1 Abundance:</span>
+                                    <span id="lbl-abundance-m1" class="text-pink-600 text-base">98.9%</span>
+                                </div>
+                                <input type="range" id="slider-m1" min="0" max="100" step="0.1" value="98.9" oninput="runMultiSim()" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-pink-600">
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-sm font-mono font-bold">
+                                    <span id="lbl-iso-title-2" class="text-slate-700">Isotope 2 Abundance:</span>
+                                    <span id="lbl-abundance-m2" class="text-cyan-600 text-base">1.1%</span>
+                                </div>
+                                <input type="range" id="slider-m2" min="0" max="10" step="0.1" value="1.1" oninput="runMultiSim()" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-cyan-600">
+                            </div>
+                            <div class="flex justify-between text-sm font-mono font-bold text-amber-800 bg-amber-50 border-2 border-amber-200 p-3 rounded-xl shadow-inner">
+                                <span id="lbl-iso-title-3">Isotope 3 Residual:</span>
+                                <span id="lbl-abundance-m3" class="font-black text-base">0.0%</span>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 border-2 border-slate-200 p-4 rounded-xl text-sm font-mono space-y-2 text-slate-700 shadow-inner">
+                            <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">DSE Mathematical Pathway:</p>
+                            <p class="text-xs font-bold text-slate-800 break-words" id="formula-multi">RAM = ...</p>
+                            <p class="text-base font-black text-pink-700 mt-2 border-t border-slate-200 pt-2">Calculated RAM = <span id="res-multi">12.011</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white p-6 rounded-xl border-2 border-slate-200 shadow-sm flex flex-col justify-between min-h-[460px]">
+                <div>
+                    <h3 class="text-base font-black text-slate-900 mb-1">Simulated Mass Spectrometer Chart Reading</h3>
+                    <p class="text-xs font-mono font-bold text-slate-400 mb-6 uppercase tracking-wider">Dynamic peak intensities corresponding to isotopic abundance yields.</p>
+                    
+                    <div id="canvas-cl" class="h-64 flex items-end gap-20 justify-center border-b-2 border-slate-200 pb-3 relative">
+                        <div class="w-20 bg-gradient-to-t from-purple-700 to-purple-400 rounded-t relative transition-all duration-200 shadow" id="peak-cl35" style="height: 75%;">
+                            <span id="peak-lbl-cl35" class="absolute -top-7 left-0 right-0 text-center font-mono text-sm text-purple-700 font-bold">75.0%</span>
+                        </div>
+                        <div class="w-20 bg-gradient-to-t from-purple-900 to-purple-500 rounded-t relative transition-all duration-200 shadow" id="peak-cl37" style="height: 25%;">
+                            <span id="peak-lbl-cl37" class="absolute -top-7 left-0 right-0 text-center font-mono text-sm text-purple-800 font-bold">25.0%</span>
+                        </div>
+                    </div>
+                    <div id="labels-cl" class="flex gap-20 justify-center pt-3 font-mono text-sm font-bold text-slate-600">
+                        <div class="w-20 text-center">Mass = 35</div>
+                        <div class="w-20 text-center">Mass = 37</div>
+                    </div>
+
+                    <div id="canvas-multi" class="hidden h-64 flex items-end gap-14 justify-center border-b-2 border-slate-200 pb-3 relative">
+                        <div class="w-16 bg-gradient-to-t from-pink-600 to-pink-400 rounded-t relative transition-all duration-200 shadow" id="peak-m1" style="height: 98.9%;">
+                            <span id="peak-lbl-m1" class="absolute -top-7 left-0 right-0 text-center font-mono text-xs text-pink-700 font-bold">98.9%</span>
+                        </div>
+                        <div class="w-16 bg-gradient-to-t from-cyan-600 to-cyan-400 rounded-t relative transition-all duration-200 shadow" id="peak-m2" style="height: 1.1%;">
+                            <span id="peak-lbl-m2" class="absolute -top-7 left-0 right-0 text-center font-mono text-xs text-cyan-700 font-bold">1.1%</span>
+                        </div>
+                        <div class="w-16 bg-gradient-to-t from-amber-600 to-amber-400 rounded-t relative transition-all duration-200 shadow" id="peak-m3" style="height: 0%;">
+                            <span id="peak-lbl-m3" class="absolute -top-7 left-0 right-0 text-center font-mono text-xs text-amber-700 font-bold">0.0%</span>
+                        </div>
+                    </div>
+                    <div id="labels-multi" class="hidden flex gap-14 justify-center pt-3 font-mono text-sm font-bold text-slate-600">
+                        <div class="w-16 text-center" id="lbl-mass-1">Mass = 12</div>
+                        <div class="w-16 text-center" id="lbl-mass-2">Mass = 13</div>
+                        <div class="w-16 text-center" id="lbl-mass-3">Mass = 14</div>
+                    </div>
+                </div>
+                <p class="text-sm text-slate-500 italic mt-6 font-medium border-t border-slate-100 pt-3">
+                    💡 <b>Teacher's Demonstration Tip:</b> Shift the sliders to show students how altering percentages recalculates the relative average mass.
+                </p>
+            </div>
+        </div>
+
+        <div id="panel-quiz" class="hidden bg-white p-6 rounded-xl border-2 border-slate-200 shadow-sm space-y-6 w-full">
+            <div class="border-b-2 border-slate-100 pb-4 flex justify-between items-center">
+                <div>
+                    <span class="text-xs font-bold bg-amber-100 text-amber-800 px-3 py-1 rounded border-2 border-amber-200 uppercase tracking-wide">Assessment Deck</span>
+                    <h2 class="text-xl font-bold text-slate-900 mt-2">Atomic Structure &amp; Relative Mass Assessment Suite</h2>
+                </div>
+                <span id="quiz-q-index" class="text-sm font-mono bg-slate-50 border-2 border-slate-200 px-3 py-1.5 rounded-lg text-slate-600 font-bold">Question 1 / 20</span>
+            </div>
+
+            <div class="p-5 bg-slate-50 rounded-xl border-2 border-slate-200 shadow-inner">
+                <p id="quiz-question-text" class="text-base md:text-lg font-bold text-slate-800 leading-relaxed">Loading questions...</p>
+            </div>
+
+            <div id="quiz-options-box" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+            <div class="bg-slate-50 border-2 border-slate-200 p-5 rounded-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div class="flex-1">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1">Solution Pathway Explanation</span>
+                    <p id="quiz-feedback" class="text-sm text-slate-600 font-medium italic">Select an option to see the step-by-step calculation check.</p>
+                </div>
+                <button id="next-q-btn" onclick="goToNextQuestion()" class="hidden px-6 py-3 bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-bold rounded-lg font-mono transition shadow-md whitespace-nowrap self-stretch md:self-auto text-center uppercase tracking-wider">
+                    Next Question ➡️
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- DATA CORES ---
+        const dseElements = [
+            { z: 1, symbol: "H", name: "Hydrogen", mass: 1, config: [1], note: "Standard protium hydrogen contains no neutrons in its core." },
+            { z: 2, symbol: "He", name: "Helium", mass: 4, config: [2], note: "Stable duplet arrangement. Outermost shell is filled." },
+            { z: 3, symbol: "Li", name: "Lithium", mass: 7, config: [2, 1], note: "Group I alkali metal with 1 valence electron." },
+            { z: 4, symbol: "Be", name: "Beryllium", mass: 9, config: [2, 2], note: "Group II alkaline earth metal with 2 valence electrons." },
+            { z: 5, symbol: "B", name: "Boron", mass: 11, config: [2, 3], note: "Group III metalloid element." },
+            { z: 6, symbol: "C", name: "Carbon", mass: 12, config: [2, 4], note: "Basis standard reference point of the unified relative atomic mass scale." },
+            { z: 7, symbol: "N", name: "Nitrogen", mass: 14, config: [2, 5], note: "Group V non-metal element." },
+            { z: 8, symbol: "O", name: "Oxygen", mass: 16, config: [2, 6], note: "Group VI element essential for cellular respiration." },
+            { z: 9, symbol: "F", name: "Fluorine", mass: 19, config: [2, 7], note: "Highly reactive Group VII halogen gas." },
+            { z: 10, symbol: "Ne", name: "Neon", mass: 20, config: [2, 8], note: "Unreactive noble gas with a complete stable octet layout." },
+            { z: 11, symbol: "Na", name: "Sodium", mass: 23, config: [2, 8, 1], note: "Period 3 element with 1 valence electron." },
+            { z: 12, symbol: "Mg", name: "Magnesium", mass: 24, config: [2, 8, 2], note: "Period 3 element with 2 valence electrons." },
+            { z: 13, symbol: "Al", name: "Aluminium", mass: 27, config: [2, 8, 3], note: "Period 3 element with 3 valence electrons." },
+            { z: 14, symbol: "Si", name: "Silicon", mass: 28, config: [2, 8, 4], note: "Period 3 macro-metalloid with 4 valence electrons." },
+            { z: 15, symbol: "P", name: "Phosphorus", mass: 31, config: [2, 8, 5], note: "Period 3 element with 5 valence electrons." },
+            { z: 16, symbol: "S", name: "Sulphur", mass: 32, config: [2, 8, 6], note: "Period 3 element with 6 valence electrons." },
+            { z: 17, symbol: "Cl", name: "Chlorine", mass: 35.5, config: [2, 8, 7], note: "Exists naturally as an isotopic mixture of mass 35 and 37." },
+            { z: 18, symbol: "Ar", name: "Argon", mass: 40, config: [2, 8, 8], note: "Stable noble gas configuration." },
+            { z: 19, symbol: "K", name: "Potassium", mass: 39, config: [2, 8, 8, 1], note: "Highly reactive alkali metal in Period 4." },
+            { z: 20, symbol: "Ca", name: "Calcium", mass: 40, config: [2, 8, 8, 2], note: "Period 4 element with 2 valence electrons." }
+        ];
+
+        const quizDeck = [
+            {
+                q: "An element possesses a relative atomic mass of 24.31. It has two main isotopes: Mass 24 and Mass 25. Which statement about their relative abundances is mathematically true?",
+                opts: ["Isotope 24 is significantly more abundant than Isotope 25", "Isotope 25 is more abundant than Isotope 24", "Both isotopes have identical 50% shares", "The higher mass isotope must have a higher abundance percentage"],
+                correct: 0,
+                explain: "Because the weighted average value (24.31) is closer to 24 than to 25, the lighter isotope must hold a much higher percentage share of the natural abundance."
+            },
+            {
+                q: "Naturally occurring Copper has a relative atomic mass of 63.5. If it consists purely of Copper-63 and Copper-65, determine the percentage abundance of the Copper-63 isotope.",
+                opts: ["25%", "50%", "75%", "80%"],
+                correct: 2,
+                explain: "Let fractional abundance of Copper-63 be x. 63x + 65(1 - x) = 63.5. Solving gives -2x = -1.5, so x = 0.75, which means 75%."
+            },
+            {
+                q: "A neutral atom represented as 31-X contains 15 protons. Identify the number of electrons and neutrons tucked inside this atom.",
+                opts: ["15 Electrons, 16 Neutrons", "15 Electrons, 31 Neutrons", "16 Electrons, 15 Neutrons", "31 Electrons, 16 Neutrons"],
+                correct: 0,
+                explain: "For a neutral atom, Electrons = Protons = 15. Neutrons = Mass number - Proton number = 31 - 15 = 16."
+            },
+            {
+                q: "The relative atomic mass of Boron is 10.8. It is composed of two isotopes, Boron-10 and Boron-11. Calculate the ratio of the number of Boron-10 atoms to Boron-11 atoms in a typical pure sample.",
+                opts: ["1 : 1", "1 : 4", "4 : 1", "2 : 3"],
+                correct: 1,
+                explain: "10(x) + 11(1 - x) = 10.8 -> -1x = -0.2 -> x = 0.2 (20% Boron-10, meaning 80% Boron-11). The ratio of 10 : 11 is 20 : 80, which simplifies to 1 : 4."
+            },
+            {
+                q: "Which of the following definitions precisely satisfies the scientific criteria for the term 'Relative Atomic Mass'?",
+                opts: ["The mass of one single atom of an element compared directly to a single hydrogen atom", "The total combined count of all protons and neutrons located inside a singular atomic nucleus", "The weighted average mass of naturally occurring atoms of an element compared to 1/12th of the mass of an atom of carbon-12", "The absolute mass value measured by diving mass peak signals on a calibrated mass scale meter"],
+                correct: 2,
+                explain: "Relative Atomic Mass must always be defined as a weighted average compared to 1/12th the mass of an atom of carbon-12."
+            },
+            {
+                q: "An atom of element Z has an electronic configuration of 2, 8, 3. If its mass number is 27, calculate the total count of neutrons inside its nucleus.",
+                opts: ["10", "13", "14", "27"],
+                correct: 2,
+                explain: "The electron count of a neutral atom is 2 + 8 + 3 = 13. Therefore, it has 14 neutrons (27 - 13 = 14)."
+            },
+            {
+                q: "Rubidium has two naturally occurring isotopes: Rubidium-85 and Rubidium-87. If the relative atomic mass of Rubidium is 85.47, what is the fractional abundance of Rubidium-87?",
+                opts: ["0.235", "0.765", "0.530", "0.470"],
+                correct: 0,
+                explain: "85(1 - x) + 87(x) = 85.47 -> 85 + 2x = 85.47 -> 2x = 0.47 -> x = 0.235."
+            },
+            {
+                q: "Which property shifts noticeably across various isotopes belonging to the exact same chemical element?",
+                opts: ["The chemical reactivity when burning in pure oxygen gas", "The total count of valence shell electrons available in the outer shell", "Physical traits such as densities and masses", "The group position placement on the periodic table grid"],
+                correct: 2,
+                explain: "Because isotopes have different numbers of neutrons, they vary in absolute mass, which alters mass-dependent physical properties like density. Their electron configurations—and therefore chemical properties—remain identical."
+            },
+            {
+                q: "An isotope of element Q has 20 neutrons and a mass number of 39. In which Group of the Periodic Table is Q located?",
+                opts: ["Group I", "Group II", "Group VII", "Group 0 / VIII"],
+                correct: 0,
+                explain: "Protons = Mass - Neutrons = 39 - 20 = 19. Electronic configuration for Z=19 is 2, 8, 8, 1. Having 1 valence electron places it securely in Group I."
+            },
+            {
+                q: "A neutral atom of element M has a mass number of 28. If it has 14 neutrons, what is its correct electronic configuration?",
+                opts: ["2, 8, 4", "2, 8, 8", "2, 4", "2, 8, 2"],
+                correct: 0,
+                explain: "Proton count = Mass - Neutrons = 28 - 14 = 14 protons. For a neutral atom, 14 electrons arrange into shells as 2, 8, 4."
+            },
+            {
+                q: "A hypothetical element consists of 60% of an isotope with mass 6, and 40% of an isotope with mass 7. Calculate its final Relative Atomic Mass.",
+                opts: ["6.20", "6.40", "6.50", "6.60"],
+                correct: 1,
+                explain: "RAM = (6 × 0.60) + (7 × 0.40) = 3.6 + 2.8 = 6.40."
+            },
+            {
+                q: "Why is the relative atomic mass of Chlorine logged as 35.5 instead of a whole integer number?",
+                opts: ["Chlorine atoms lose mass during chemical storage", "The value represents a weighted mean average of multiple natural isotopes", "Neutrons in Chlorine possess less mass than standard protons", "Its value is slightly altered by outer electronic charges"],
+                correct: 1,
+                explain: "Relative atomic mass takes the weighted mean of all natural isotopes (Chlorine-35 at roughly 75% and Chlorine-37 at 25%), yielding the fractional average value of 35.5."
+            },
+            {
+                q: "Identify the electronic arrangement of a neutral Nitrogen atom with an atomic number of 7.",
+                opts: ["2, 5", "2, 8", "2, 8, 3", "2, 3, 2"],
+                correct: 0,
+                explain: "An atomic number of 7 means a neutral atom has 7 electrons, which fill the shells step-by-step as 2 in the first shell and 5 in the second."
+            },
+            {
+                q: "An element has three isotopes with mass numbers 20, 21, and 22. Their natural abundances are 90.5%, 0.3%, and 9.2% respectively. Find its relative atomic mass.",
+                opts: ["20.19", "21.00", "20.50", "21.90"],
+                correct: 0,
+                explain: "RAM = (20 × 0.905) + (21 × 0.003) + (22 × 0.092) = 18.10 + 0.063 + 2.024 = 20.187 (rounds to 20.19)."
+            },
+            {
+                q: "A neutral atom contains 34 protons and 45 neutrons. How many electrons orbit this atom?",
+                opts: ["34", "45", "79", "11"],
+                correct: 0,
+                explain: "In any completely neutral atom, the total number of negative orbiting electrons must perfectly match the positive proton count in the nucleus (34)."
+            },
+            {
+                q: "Which reference isotope standard is universally chosen by scientists to define unified atomic mass scales?",
+                opts: ["Hydrogen-1", "Carbon-12", "Oxygen-16", "Chlorine-35"],
+                correct: 1,
+                explain: "Carbon-12 is the globally agreed reference standard, where one atomic mass unit is defined precisely as 1/12th of its mass."
+            },
+            {
+                q: "An atom with an atomic number of 14 has a mass number of 29. Which statement is true?",
+                opts: ["It has 14 neutrons", "It is an isotope of Silicon", "Its electronic configuration is 2, 8, 8, 1", "It belongs to Group II of the Periodic Table"],
+                correct: 1,
+                explain: "Atomic number 14 defines the element as Silicon. A mass number of 29 simply represents a heavier natural isotope version of Silicon."
+            },
+            {
+                q: "If an element has an atomic mass of 79.9 and consists of two isotopes with mass values 79 and 81, find the percentage abundance of the heavier isotope.",
+                opts: ["10%", "45%", "55%", "90%"],
+                correct: 1,
+                explain: "79(1 - x) + 81(x) = 79.9 -> 79 + 2x = 79.9 -> 2x = 0.9 -> x = 0.45, which corresponds to an abundance percentage of 45%."
+            },
+            {
+                q: "How many occupied electron shells are present inside a neutral Calcium atom (atomic number 20)?",
+                opts: ["2", "3", "4", "5"],
+                correct: 2,
+                explain: "An atomic number of 20 gives a configuration layout of 2, 8, 8, 2. This spans across 4 separate electron shell tiers."
+            },
+            {
+                q: "Two neutral atoms have identical mass numbers and identical neutron numbers. These atoms must have the same:",
+                opts: ["Chemical properties", "Proton number", "Electronic configuration", "All of the above"],
+                correct: 3,
+                explain: "If mass numbers and neutron numbers are completely identical, their proton numbers must also be identical (Mass - Neutrons = Protons). Sharing the same proton count makes them the same chemical element with identical configurations and properties."
+            }
+        ];
+
+        let currentQuizIdx = 0;
+        let activeIsotopeMode = 'cl';
+
+        // Isotope Definitions Matrix
+        const multiIsotopeData = {
+            c:  { name: 'Carbon',    m1: 12, m2: 13, m3: 14, defaultV1: 98.9, defaultV2: 1.1, maxV2: 10 },
+            o:  { name: 'Oxygen',    m1: 16, m2: 17, m3: 18, defaultV1: 99.7, defaultV2: 0.1, maxV2: 5 },
+            mg: { name: 'Magnesium', m1: 24, m2: 25, m3: 26, defaultV1: 79.0, defaultV2: 10.0, maxV2: 25 }
+        };
+
+        function initializeApp() {
+            const selector = document.getElementById('element-selector');
+            dseElements.forEach(el => {
+                selector.innerHTML += `<option value="${el.z}">Z = ${el.z} : ${el.symbol} - ${el.name}</option>`;
+            });
+            loadElementSandbox(1); 
+            renderQuizQuestion();
+        }
+
+        function switchTab(tabId) {
+            ['sandbox', 'isotopes', 'quiz'].forEach(t => {
+                document.getElementById(`panel-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).className = "px-5 py-3 text-sm font-bold uppercase tracking-wider border-b-4 border-transparent text-slate-500 hover:text-slate-800 transition-all";
+            });
+            document.getElementById(`panel-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).className = "px-5 py-3 text-sm font-bold uppercase tracking-wider border-b-4 border-cyan-500 text-cyan-600";
+        }
+
+        // --- TAB 1 CORE LOGIC ---
+        function loadElementSandbox(zVal) {
+            const el = dseElements.find(item => item.z == zVal);
+            if (!el) return;
+
+            document.getElementById('txt-mass-num').innerText = Math.round(el.mass * 2) / 2; 
+            document.getElementById('txt-atomic-num').innerText = el.z;
+            document.getElementById('txt-symbol').innerText = el.symbol;
+            document.getElementById('txt-full-name').innerText = el.name;
+            document.getElementById('txt-electron-config').innerText = el.config.join(', ');
+            document.getElementById('txt-dse-note').innerHTML = el.note;
+
+            document.getElementById('count-p').innerText = el.z;
+            document.getElementById('count-n').innerText = Math.round(el.mass) - el.z;
+            document.getElementById('count-e').innerText = el.z;
+
+            renderBohrDiagram(el);
+        }
+
+        function renderBohrDiagram(el) {
+            const svg = document.getElementById('bohr-svg');
+            svg.innerHTML = ""; 
+            const cx = 200, cy = 200;
+            
+            const nucleusGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+            const nucleusCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            nucleusCircle.setAttribute("cx", cx); nucleusCircle.setAttribute("cy", cy); nucleusCircle.setAttribute("r", 32);
+            nucleusCircle.setAttribute("class", "fill-white stroke-rose-500 stroke-2");
+            nucleusGroup.appendChild(nucleusCircle);
+
+            const nucText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            nucText.setAttribute("x", cx); nucText.setAttribute("y", cy + 5); nucText.setAttribute("text-anchor", "middle");
+            nucText.setAttribute("class", "fill-slate-800 font-mono text-sm font-black");
+            nucText.textContent = `${el.symbol}`;
+            nucleusGroup.appendChild(nucText);
+            svg.appendChild(nucleusGroup);
+
+            const shellRadii = [52, 84, 116, 148];
+            
+            el.config.forEach((electronCount, shellIdx) => {
+                const radius = shellRadii[shellIdx];
+                const orbit = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                orbit.setAttribute("cx", cx); orbit.setAttribute("cy", cy); orbit.setAttribute("r", radius);
+                orbit.setAttribute("class", "fill-none stroke-slate-300 stroke-1 stroke-dashed");
+                svg.appendChild(orbit);
+
+                const ringGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                ringGroup.setAttribute("class", "orbit-ring");
+                ringGroup.setAttribute("style", `transform-origin: ${cx}px ${cy}px;`);
+
+                for (let i = 0; i < electronCount; i++) {
+                    const angle = (i * (2 * Math.PI / electronCount)) - (Math.PI / 2);
+                    const ex = cx + radius * Math.cos(angle);
+                    const ey = cy + radius * Math.sin(angle);
+
+                    const electronCross = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                    const line1 = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                    line1.setAttribute("x1", ex - 5); line1.setAttribute("y1", ey - 5); line1.setAttribute("x2", ex + 5); line1.setAttribute("y2", ey + 5);
+                    line1.setAttribute("class", "stroke-emerald-500 stroke-[2.5px]");
+                    
+                    const line2 = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                    line2.setAttribute("x1", ex + 5); line2.setAttribute("y1", ey - 5); line2.setAttribute("x2", ex - 5); line2.setAttribute("y2", ey + 5);
+                    line2.setAttribute("class", "stroke-emerald-500 stroke-[2.5px]");
+
+                    electronCross.appendChild(line1); electronCross.appendChild(line2);
+                    ringGroup.appendChild(electronCross);
+                }
+                svg.appendChild(ringGroup);
+            });
+        }
+
+        // --- TAB 2 CORE LOGIC ---
+        function toggleSimDeck(mode) {
+            activeIsotopeMode = mode;
+            if (mode === 'cl') {
+                document.getElementById('control-deck-cl').classList.remove('hidden');
+                document.getElementById('canvas-cl').classList.remove('hidden');
+                document.getElementById('labels-cl').classList.remove('hidden');
+                document.getElementById('control-deck-multi').classList.add('hidden');
+                document.getElementById('canvas-multi').classList.add('hidden');
+                document.getElementById('labels-multi').classList.add('hidden');
+                runChlorineSim(document.getElementById('slider-abundance-cl').value);
+            } else {
+                document.getElementById('control-deck-cl').classList.add('hidden');
+                document.getElementById('canvas-cl').classList.add('hidden');
+                document.getElementById('labels-cl').classList.add('hidden');
+                document.getElementById('control-deck-multi').classList.remove('hidden');
+                document.getElementById('canvas-multi').classList.remove('hidden');
+                document.getElementById('labels-multi').classList.remove('hidden');
+                
+                // Configure structural boundaries based on configuration target keys
+                const conf = multiIsotopeData[mode];
+                document.getElementById('lbl-iso-title-1').innerText = `${conf.name}-${conf.m1} Abundance (%):`;
+                document.getElementById('lbl-iso-title-2').innerText = `${conf.name}-${conf.m2} Abundance (%):`;
+                document.getElementById('lbl-iso-title-3').innerText = `${conf.name}-${conf.m3} Residual (Auto-balanced):`;
+                
+                document.getElementById('lbl-mass-1').innerText = `Mass = ${conf.m1}`;
+                document.getElementById('lbl-mass-2').innerText = `Mass = ${conf.m2}`;
+                document.getElementById('lbl-mass-3').innerText = `Mass = ${conf.m3}`;
+
+                const s1 = document.getElementById('slider-m1');
+                const s2 = document.getElementById('slider-m2');
+                s2.max = conf.maxV2;
+                s1.value = conf.defaultV1;
+                s2.value = conf.defaultV2;
+
+                runMultiSim();
+            }
+        }
+
+        function runChlorineSim(val) {
+            const a35 = parseFloat(val);
+            const a37 = 100 - a35;
+
+            document.getElementById('lbl-abundance-35').innerText = `${a35.toFixed(1)}%`;
+            document.getElementById('peak-lbl-cl35').innerText = `${a35.toFixed(1)}%`;
+            document.getElementById('peak-lbl-cl37').innerText = `${a37.toFixed(1)}%`;
+
+            document.getElementById('peak-cl35').style.height = `${a35}%`;
+            document.getElementById('peak-cl37').style.height = `${a37}%`;
+
+            const ram = (35 * (a35 / 100)) + (37 * (a37 / 100));
+            document.getElementById('formula-cl').innerHTML = `(35 &times; ${a35.toFixed(1)}/100) + (37 &times; ${a37.toFixed(1)}/100)`;
+            document.getElementById('res-cl').innerText = ram.toFixed(2);
+        }
+
+        function runMultiSim() {
+            let m1Val = parseFloat(document.getElementById('slider-m1').value);
+            let m2Val = parseFloat(document.getElementById('slider-m2').value);
+            
+            // Constrain boundaries to keep total at 100%
+            if (m1Val + m2Val > 100) {
+                m2Val = 100 - m1Val;
+                document.getElementById('slider-m2').value = m2Val.toFixed(1);
+            }
+
+            let m3Val = 100 - (m1Val + m2Val);
+            if (m3Val < 0) { m3Val = 0; }
+
+            document.getElementById('lbl-abundance-m1').innerText = `${m1Val.toFixed(1)}%`;
+            document.getElementById('lbl-abundance-m2').innerText = `${m2Val.toFixed(1)}%`;
+            document.getElementById('lbl-abundance-m3').innerText = `${m3Val.toFixed(1)}%`;
+
+            document.getElementById('peak-lbl-m1').innerText = `${m1Val.toFixed(1)}%`;
+            document.getElementById('peak-lbl-m2').innerText = `${m2Val.toFixed(1)}%`;
+            document.getElementById('peak-lbl-m3').innerText = `${m3Val.toFixed(1)}%`;
+
+            document.getElementById('peak-m1').style.height = `${m1Val}%`;
+            document.getElementById('peak-m2').style.height = `${m2Val}%`;
+            document.getElementById('peak-m3').style.height = `${m3Val}%`;
+
+            const conf = multiIsotopeData[activeIsotopeMode];
+            const ram = (conf.m1 * (m1Val / 100)) + (conf.m2 * (m2Val / 100)) + (conf.m3 * (m3Val / 100));
+            
+            document.getElementById('formula-multi').innerHTML = `RAM = (${conf.m1} &times; ${m1Val.toFixed(1)}/100) + (${conf.m2} &times; ${m2Val.toFixed(1)}/100) + (${conf.m3} &times; ${m3Val.toFixed(1)}/100)`;
+            document.getElementById('res-multi').innerText = ram.toFixed(3);
+        }
+
+        // --- TAB 3 CORE LOGIC ---
+        function renderQuizQuestion() {
+            document.getElementById('quiz-q-index').innerText = `Question ${currentQuizIdx + 1} / ${quizDeck.length}`;
+            const targetQ = quizDeck[currentQuizIdx];
+            document.getElementById('quiz-question-text').innerText = targetQ.q;
+
+            const targetBox = document.getElementById('quiz-options-box');
+            targetBox.innerHTML = "";
+            
+            document.getElementById('next-q-btn').classList.add('hidden');
+
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.className = "text-sm text-slate-500 font-medium italic";
+            feedback.innerText = "Select an option to see the step-by-step calculation check.";
+
+            targetQ.opts.forEach((optText, index) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 bg-white hover:bg-slate-100 border-2 border-slate-200 rounded-xl text-sm font-bold transition text-slate-700 flex items-center gap-3 shadow-sm hover:shadow";
+                btn.innerHTML = `<span class="bg-slate-100 px-2.5 py-1 rounded border border-slate-300 font-mono font-bold text-cyan-600">${String.fromCharCode(65 + index)}</span> <span class="flex-1">${optText}</span>`;
+                btn.onclick = () => verifyQuizAnswer(index, btn);
+                targetBox.appendChild(btn);
+            });
+        }
+
+        function verifyQuizAnswer(selectedIndex, selectedBtn) {
+            const targetQ = quizDeck[currentQuizIdx];
+            const feedback = document.getElementById('quiz-feedback');
+            const targetBox = document.getElementById('quiz-options-box');
+            
+            Array.from(targetBox.children).forEach(btn => btn.removeAttribute('onclick'));
+
+            if (selectedIndex === targetQ.correct) {
+                selectedBtn.classList.remove('border-slate-200', 'bg-white');
+                selectedBtn.classList.add('border-emerald-400', 'bg-emerald-50', 'text-emerald-900');
+                feedback.innerHTML = `🎉 <b>Correct Choice!</b> <br><span class="text-emerald-800 mt-1 block">${targetQ.explain}</span>`;
+                feedback.className = "text-sm text-emerald-800 border-2 border-emerald-200 p-4 rounded-xl bg-emerald-50 font-medium flex-1 shadow-inner";
+            } else {
+                selectedBtn.classList.remove('border-slate-200', 'bg-white');
+                selectedBtn.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-900');
+                const correctBtn = targetBox.children[targetQ.correct];
+                if(correctBtn) {
+                    correctBtn.classList.remove('border-slate-200', 'bg-white');
+                    correctBtn.classList.add('border-emerald-400', 'bg-emerald-50', 'text-emerald-900');
+                }
+
+                feedback.innerHTML = `❌ <b>Incorrect Option.</b> Pathway Analysis Evaluation:<br><span class="text-rose-800 mt-1 block">${targetQ.explain}</span>`;
+                feedback.className = "text-sm text-rose-800 border-2 border-rose-200 p-4 rounded-xl bg-rose-50 font-medium flex-1 shadow-inner";
+            }
+
+            document.getElementById('next-q-btn').classList.remove('hidden');
+        }
+
+        function goToNextQuestion() {
+            currentQuizIdx = (currentQuizIdx + 1) % quizDeck.length;
+            renderQuizQuestion();
+        }
+
+        window.onload = initializeApp;
+    </script>
+</body>
+</html>
